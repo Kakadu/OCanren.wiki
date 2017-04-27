@@ -64,3 +64,57 @@
   ))))
 ))
 ```
+
+### Demo2 
+
+```
+  let goal1 exp =
+    conde [ call_fresh_named "t1" (fun t1 ->
+              MKStream.inc2 @@ fun () ->
+              ?&  [ (exp === !!0)
+                  (* ; conde [ (t1 === !!1) (*&&& (t1 === !!2) *) ] *)
+                  ]
+              )
+          ; call_fresh_named "t2" (fun t2 ->
+              MKStream.inc2 @@ fun () ->
+              ?&  [ (exp === !!3)
+                  (* ; conde [ (t2 === !!4) (*&&& (t2 === !!5) *) ] *)
+                  ]
+              )
+          ; call_fresh_named "t3" (fun t3 ->
+              MKStream.inc2 @@ fun () ->
+              ?&  [ (exp === !!6)
+                  (* ; conde [ (t3 === !!7) (*&&& (t3 === !!8) *) ] *)
+                  ]
+              )
+          ]
+  in
+
+  run q goal1 (fun qs -> Stream.take ~n:(-1) qs
+    |> List.map (fun rr -> rr#prj) |> List.iter (printfn "%d") );
+```
+
+```
+  (run* (exp)
+    (conde
+      ((fresh (t1)
+          (=== exp 0)
+          ;(conde
+          ;  ((=== t1 1) );(=== t1 2))
+          ;)
+          ))
+      ((fresh (t2)
+          (=== exp 3)
+          ;(conde
+          ;  ((=== t2 4) );(=== t2 5))
+          ;)
+          ))
+      ((fresh (t3)
+          (=== exp 6)
+          ;(conde
+          ;  ((=== t3 7) );(=== t3 8))
+          ;)
+          ))
+    )
+  )
+```
